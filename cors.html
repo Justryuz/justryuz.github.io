@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>iFAMA CORS Audit</title>
+</head>
+<body>
+<h2>iFAMA CORS Readability Test</h2>
+
+<button id="test">Run CORS Test</button>
+<pre id="result">Belum diuji</pre>
+
+<script>
+document.getElementById("test").addEventListener("click", async () => {
+    const output = document.getElementById("result");
+
+    output.textContent = "Testing...";
+
+    try {
+        const response = await fetch(
+            "https://ifama-wp-dev.fama.gov.my/wp-json/ifama/v1/whoami",
+            {
+                method: "GET",
+                mode: "cors",
+                credentials: "omit"
+            }
+        );
+
+        const data = await response.json();
+
+        output.textContent = JSON.stringify({
+            http_status: response.status,
+            readable: true,
+            success: data.success,
+            user_present: data.user !== null
+        }, null, 2);
+
+    } catch (error) {
+        output.textContent = "CORS blocked or network error: " + error.message;
+    }
+});
+</script>
+</body>
+</html>
